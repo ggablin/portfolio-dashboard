@@ -2,7 +2,7 @@
 
 | Page | What it is |
 |---|---|
-| `v4.html` | **Meridian v4 (in progress).** The "Long game" design as the real dashboard: all seven tabs, with v3's own logic. It opens a workbook from this device and keeps a copy in that browser so the next visit is instant (v3 and v4 share that copy). **Your numbers** (the pencil button and the Add/Update links), the report card's homework, grade history and new-badge confetti work the same as in v3 and share its saved data. OneDrive loading is still to come, so keep using v3 for that. Add `?demo=1` to the address for made-up numbers. |
+| `v4.html` | **Meridian v4.** The "Long game" design as the real dashboard: all seven tabs, with v3's own logic. It loads the workbook straight from OneDrive, or opens one from this device, and keeps a copy in that browser so the next visit is instant (v3 and v4 share that copy). **Your numbers** (the pencil button and the Add/Update links), the report card's homework, grade history and new-badge confetti work the same as in v3 and share its saved data. The OneDrive setup is shared with v3 too, once Microsoft knows v4's address (see below). Add `?demo=1` to the address for made-up numbers. |
 | `v3.html` | **Meridian v3.** Portfolio, report card, net worth, saving and plan views. Loads the workbook straight from OneDrive. |
 | `v2.html` | Meridian v2 (upload a file each visit). |
 | `index.html` | The original dashboard. |
@@ -10,7 +10,7 @@
 
 Nothing personal is stored in this repository. Each page reads the workbook in the browser: from OneDrive, from a file you pick, or from a copy saved in that browser. The demo buttons use made-up numbers.
 
-## v3: loading from OneDrive (one-time setup)
+## Loading from OneDrive (one-time setup)
 
 Microsoft only lets a web page read OneDrive after the page is registered as an app. The registration is free.
 
@@ -18,18 +18,20 @@ Microsoft only lets a web page read OneDrive after the page is registered as an 
    (With a personal Microsoft account and no directory yet, Microsoft asks you to create a free one first.)
 2. Name it `Meridian`. Under *Supported account types*, choose **Accounts in any organizational directory and personal Microsoft accounts**.
 3. Under *Redirect URI*, pick **Single-page application (SPA)** and enter the page's exact address, for example
-   `https://<your-user>.github.io/portfolio-dashboard/v3.html`. The load screen shows the exact value with a copy button.
+   `https://<your-user>.github.io/portfolio-dashboard/v4.html`. The page shows the exact value with a copy button.
 4. Click **Register**, then copy the **Application (client) ID** from the Overview page.
-5. On v3's load screen, click **Set up OneDrive**, paste the ID, then click **Save and sign in**. Pick your workbook once and v3 remembers it.
+5. In v4, click **Open from OneDrive** (in v3, **Set up OneDrive**), paste the ID, then click **Save and sign in**. Pick your workbook once and Meridian remembers it.
 
-To make the ID work on every device without pasting it again, set `ONEDRIVE_CLIENT_ID` near the top of the script in `v3.html`. The ID isn't a secret.
+v3 and v4 each need their own address in the registration. To add the second one, open the app in **App registrations**, go to **Authentication** → **Add Redirect URI** → **Single-page application**, and paste it. A browser that's already set up for one page then works on the other without pasting the ID again.
+
+To make the ID work on every device without pasting it again, set `ONEDRIVE_CLIENT_ID` near the top of the script in `v3.html` and `v4.html`. The ID isn't a secret.
 
 How it works:
 
 - The page asks for one permission: **Files.Read** (read your files).
 - The workbook downloads from Microsoft directly into the browser tab. This site's server never receives it.
 - Each visit shows the saved copy instantly, then checks OneDrive for a newer version. It checks again whenever you come back to the tab.
-- Microsoft sometimes asks you to sign in again (for example after a browser restart). The page shows **Sign in to refresh** when that happens.
+- Microsoft sometimes asks you to sign in again (for example after a browser restart). The page keeps showing the saved copy and offers **Sign in to refresh** when that happens.
 
 ## v3: numbers the workbook doesn't have
 
