@@ -1012,6 +1012,42 @@ body.welcome .tools>:not(#themeBtn){display:none}
   .wl-drop{padding:20px}
 }
 
+/* ============ ONEDRIVE ============ */
+.wl-drop.wl-od{border-style:solid;border-color:var(--hair-2)}
+.wl-drop:disabled{cursor:progress;opacity:.75}
+.src[data-sync="signin"] .src-dot,.src[data-sync="error"] .src-dot{background:var(--bad)}
+#refreshBtn{position:relative}
+#refreshBtn.attn::after{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px var(--page)}
+#refreshBtn.busy svg{animation:od-spin 1s linear infinite}
+@keyframes od-spin{to{transform:rotate(360deg)}}
+.od-in{display:flex;flex-direction:column;max-height:calc(100dvh - 34px)}
+.od-in .dlg-body{padding-bottom:26px}
+.od-lead{margin:10px 0 0;max-width:60ch;color:var(--ink-2)}
+.od-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.od-steps{margin:16px 0 0;padding:0 0 0 1.3em;display:grid;gap:8px;color:var(--ink-2)}
+.od-steps b{color:var(--ink)}
+.od-field{display:grid;gap:6px;margin-top:18px}
+.od-field>label,.od-field>.lab{font-weight:650}
+.od-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.od-in form{display:block;max-height:none}
+.od-in form.od-row{display:grid}
+.od-code{padding:9px 14px;border:1px solid var(--hair-2);border-radius:12px;background:var(--surface-2);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--fs-xs);overflow-wrap:anywhere;user-select:all}
+.od-files{display:grid;gap:8px;margin-top:14px}
+.od-file{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;width:100%;min-height:44px;padding:11px 16px;border:1px solid var(--hair-2);border-radius:12px;background:var(--page);color:var(--ink);font:inherit;font-weight:650;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.od-file:hover{background:var(--surface-2);border-color:var(--muted)}
+.od-file:focus-visible,.od-more summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.od-file small{color:var(--muted);font-size:var(--fs-xs);font-weight:500}
+.od-more{margin-top:20px;color:var(--ink-2)}
+.od-more summary{cursor:pointer;font-weight:600}
+.od-fine{margin:16px 0 0;color:var(--muted);font-size:var(--fs-xs);line-height:1.5}
+.od-msg{margin:16px 0 0;padding:10px 16px;border-radius:12px;background:var(--surface-2);font-weight:560}
+.od-msg.err{background:var(--loss-wash)}
+.toast .btn{min-height:34px;padding:5px 14px;flex:none}
+.toast.on .btn{pointer-events:auto}
+@media (max-width:719px){
+  .od-in .dlg-body{padding-bottom:20px}
+}
+
 /* ============ YOUR NUMBERS ============ */
 .btn.pri{background:var(--ink);border-color:var(--ink);color:var(--page)}
 .btn.pri:hover{background:var(--ink-2);border-color:var(--ink-2)}
@@ -1108,6 +1144,10 @@ body.welcome .tools>:not(#themeBtn){display:none}
     </div>
   </div>
   <div class="wl-in wl-body">
+    <button class="wl-drop wl-od" id="wlOd" type="button" aria-describedby="wlOdHint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H8a6 6 0 1 1 1.6-11.8A6.5 6.5 0 0 1 20 11.1 4 4 0 0 1 17.5 19z"/></svg>
+      <span><b>Open from OneDrive</b><span id="wlOdHint">Always loads the latest version of your workbook.</span></span>
+    </button>
     <button class="wl-drop" id="wlDrop" type="button" aria-describedby="wlDropHint">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
       <span><b>Choose your workbook</b><span id="wlDropHint">Or drop the file anywhere on this page. Excel files only (.xlsx or .xls).</span></span>
@@ -1184,14 +1224,32 @@ body.welcome .tools>:not(#themeBtn){display:none}
     </div>
   </form>
 </dialog>
+<dialog id="odDlg" class="dlg" aria-labelledby="odTitle">
+  <div class="od-in">
+    <div class="dlg-head">
+      <div>
+        <h2 class="dlg-title" id="odTitle">OneDrive</h2>
+        <p class="dlg-sub">The workbook goes from Microsoft straight to this browser. This website never receives it.</p>
+      </div>
+      <button type="button" class="icon-btn" id="odClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="dlg-body">
+      <div id="odBody"></div>
+      <p class="od-msg" id="odMsg" role="status" aria-live="polite" hidden></p>
+    </div>
+  </div>
+</dialog>
 <div class="dropzone" id="dropZone" aria-hidden="true"><p>Drop your workbook to open it</p></div>
 
-<!-- Libraries are vendored (same origin), so no third-party CDN ever runs on a page that holds a workbook -->
+<!-- Libraries are vendored (same origin), so no third-party CDN ever runs on a page that holds a workbook or a OneDrive sign-in -->
 <script src="vendor/xlsx-0.18.5.mini.min.js"></script>
 <script src="vendor/echarts-5.6.0.min.js"></script>
+<script src="vendor/msal-browser-4.30.0.min.js"></script>
 <script>
 (async () => {
 'use strict';
+/* Microsoft's library renews sign-ins in a hidden frame that loads this page; don't run the app there */
+if (window.self !== window.top) return;
 
 /* ======================================================================
    SHARED HELPERS
@@ -6346,21 +6404,33 @@ function confetti(from){
 
 /* the source button's details: what is on screen, what is kept on this device, and what you can do about it */
 function renderSource(all, own){
-  const name = own ? d.fileName : 'Demo data', saved = Keep.rec;
+  const name = own ? d.fileName : 'Demo data', saved = Keep.rec, live = d.source === 'onedrive', linked = !!OneDrive.item();
+  const sync = own && linked ? Sync.state : 'off', signin = sync === 'signin';
   $('#srcName').textContent = name;
   $('#srcBtn').title = own ? name : '';
-  $('#srcDate').textContent = '· ' + F.date(all.asOf);
-  $('#srcBtn').setAttribute('aria-label', `Data source: ${own ? 'your workbook ' + name : 'demo data'}, as of ${F.date(all.asOf)}. Show details`);
+  $('#srcBtn').dataset.sync = sync;
+  $('#srcDate').textContent = '· ' + (sync === 'busy' ? 'checking OneDrive' : signin ? 'sign in to refresh' : F.date(all.asOf));
+  $('#srcBtn').setAttribute('aria-label', `Data source: ${own ? 'your workbook ' + name : 'demo data'}, as of ${F.date(all.asOf)}.${signin ? ' Sign in to refresh.' : ''} Show details`);
+  const rb = $('#refreshBtn'), rbText = signin ? 'Sign in to refresh from OneDrive' : sync === 'busy' ? 'Checking OneDrive' : 'Refresh from OneDrive';
+  rb.hidden = !(own && linked);
+  rb.classList.toggle('attn', signin || sync === 'error');
+  rb.classList.toggle('busy', sync === 'busy');
+  rb.title = rbText; rb.setAttribute('aria-label', rbText);
   $('#srcTitle').textContent = name;
-  $('#srcNote').textContent = !own ? 'A made-up household, so every view can be explored. Open your own workbook to see your numbers.'
-    : d.source === 'cache' ? 'The copy kept in this browser from the last time you opened it. It is read here and never uploaded. Open the workbook again to update it.'
-    : 'Read in this browser from the file you opened. It is never uploaded.';
+  $('#srcNote').textContent = (!own ? 'A made-up household, so every view can be explored. Open your own workbook to see your numbers.'
+    : live ? 'From your OneDrive, straight to this browser. This website never receives it.'
+    : d.source === 'cache' ? 'The copy kept in this browser from the last time you opened it. It is read here and never uploaded.' + (linked ? '' : ' Open the workbook again to update it.')
+    : 'Read in this browser from the file you opened. It is never uploaded.' + (linked ? ' Meridian goes back to your OneDrive workbook on your next visit.' : ''))
+    + (Sync.note && (signin || sync === 'error') ? ' ' + Sync.note : '');
   const f = $('#srcFacts'); f.textContent = '';
   f.append(h('dt', {text: 'As of'}), h('dd', {text: F.date(all.asOf)}), h('dt', {text: 'Weeks'}), h('dd', {text: `${d.rows.length} since ${F.month(d.rows[0].date)}`}));
-  if (own && d.modified) f.append(h('dt', {text: 'File saved'}), h('dd', {text: F.date(d.modified)}));
+  if (own && d.modified) f.append(h('dt', {text: 'File saved'}), h('dd', {text: F.date(new Date(d.modified))}));
+  if (live && Sync.confirmed) f.append(h('dt', {text: 'Checked'}), h('dd', {text: Sync.confirmed.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'})}));
   f.append(h('dt', {text: 'Kept here'}), h('dd', {text: saved ? `A copy, from ${F.date(new Date(saved.savedAt))}` : 'Nothing'}));
   const act = $('#srcActions'); act.textContent = '';
   const then = fn => () => { $('#srcPop').hidePopover(); fn(); };
+  if (own && linked) act.append(h('button', {class: 'btn pri', type: 'button', disabled: sync === 'busy', onclick: then(refreshClick), text: signin ? 'Sign in to refresh' : 'Refresh from OneDrive'}));
+  act.append(h('button', {class: 'btn', type: 'button', onclick: then(() => OD.open()), text: linked ? 'OneDrive settings' : 'Open from OneDrive'}));
   act.append(h('button', {class: 'btn', type: 'button', onclick: then(pickFile), html: ICON.file + '<span>' + (own ? 'Open another workbook' : 'Open your workbook') + '</span>'}));
   if (own) act.append(h('button', {class: 'btn quiet', type: 'button', onclick: then(() => useDemo(false)), text: 'Use demo data'}));
   else if (saved) act.append(h('button', {class: 'btn quiet', type: 'button', onclick: then(backToSaved), text: 'Back to my saved workbook'}));
@@ -6383,7 +6453,6 @@ function renderShell(){
   const own = d.source !== 'demo';
   ROOT.dataset.source = own ? 'file' : 'demo';
   renderSource(all, own);
-  $('#refreshBtn').hidden = true;                       // it comes back with OneDrive
   /* range */
   const rg = $('#range'); rg.textContent = '';
   const applies = state.view === 'pulse' || state.view === 'accounts' || state.view === 'networth';
@@ -6622,6 +6691,8 @@ const Keep = {
   },
   async forget(){ await Store.clear(); this.rec = null; },
 };
+/* a saved copy that came from OneDrive still counts as OneDrive's, so it is checked for a newer version */
+const keptSource = rec => rec.source === 'onedrive' ? 'onedrive' : 'cache';
 function parseBytes(bytes, meta){
   const wb = XLSX.read(new Uint8Array(bytes), {type: 'array'});
   const data = M.Parse.workbook(wb, meta.name);
@@ -6637,6 +6708,7 @@ function enterWelcome(){
   $('.skip').setAttribute('href', '#welcome');
   renderThemeButton();
   $('#keepCopy').checked = Keep.on();
+  renderWelcomeOD();
 }
 function leaveWelcome(){
   document.body.classList.remove('loading', 'welcome');
@@ -6644,14 +6716,14 @@ function leaveWelcome(){
 }
 
 /* swap the data the whole page runs on; if anything fails, put the old data back (or go back to the welcome screen) */
-function useData(next){
+function useData(next, {keepRange = false} = {}){
   const was = {d, model: state.model, range: state.range};
   try {
     Manual.apply(next);
     M.state.data = next;
     Data.init({M, d: next});
-    const model = Data.build('ALL');
-    d = next; state.range = 'ALL'; state.model = model; state.group = null; state.acct = null;
+    const range = keepRange && was.d ? was.range : 'ALL', model = Data.build(range);
+    d = next; state.range = range; state.model = model; state.group = null; state.acct = null;
     planDefaults(); state.whatIf = {};
     leaveWelcome();
     renderShell(); renderBand(); renderView();
@@ -6668,13 +6740,15 @@ function useData(next){
   }
 }
 function useDemo(sparse){
+  Sync.seq++;                                           // a OneDrive download still on its way must not replace the demo
   useData(M.Demo.build(!!sparse));
   toast([h('span', {class: 'tg', html: ICON.check}), h('span', {text: Keep.rec ? 'Showing demo data. Your saved workbook is untouched.' : 'Showing demo data.'})]);
 }
 function backToSaved(){
   if (!Keep.rec) return;
-  useData(parseBytes(Keep.rec.bytes, {...Keep.rec, source: 'cache'}));
+  useData(parseBytes(Keep.rec.bytes, {...Keep.rec, source: keptSource(Keep.rec)}));
   toast([h('span', {class: 'tg', html: ICON.check}), h('span', {text: 'Back to your saved workbook.'})]);
+  if (d.source === 'onedrive') OD.start().then(() => refreshOD());
 }
 async function setKeep(on){
   Prefs.set('keep', on);
@@ -6697,6 +6771,7 @@ async function openWorkbook(file){
   err.hidden = true;
   try {
     const bytes = await file.arrayBuffer();
+    Sync.seq++;                                         // the file you just picked wins over a OneDrive check in progress
     const meta = {source: 'file', name: file.name, modified: file.lastModified ? new Date(file.lastModified) : null};
     useData(parseBytes(bytes, meta));
     dropParam('demo');                                  // the address no longer asks for the demo
@@ -6730,6 +6805,356 @@ addEventListener('drop', e => {
   if (!hasFiles(e)) return;
   e.preventDefault(); dragDepth = 0; document.body.classList.remove('is-dropping');
   openWorkbook(e.dataTransfer.files[0]);
+});
+/* ======================================================================
+   ONEDRIVE: loads the workbook straight from Microsoft and checks for a newer version on every visit.
+   The app ID, the chosen file and Microsoft's sign-in are saved where v3.html saves them, so both pages share them.
+   ====================================================================== */
+const {ONEDRIVE_CLIENT_ID, ONEDRIVE_TENANT} = M;
+class ODError extends Error { constructor(kind, msg){ super(msg); this.kind = kind; } }
+
+/* OneDrive through Microsoft Graph. Only the Files.Read permission is requested; the access token
+   stays in this browser, and the spreadsheet downloads straight from Microsoft into this tab. */
+const OneDrive = (() => {
+  const SCOPES = ['Files.Read'];
+  const GRAPH = 'https://graph.microsoft.com/v1.0';
+  let pca = null, account = null, ready = null;
+
+  const config = () => {
+    const saved = Prefs.get('od-config', null);
+    return {clientId: (saved && saved.clientId) || ONEDRIVE_CLIENT_ID, tenant: (saved && saved.tenant) || ONEDRIVE_TENANT};
+  };
+  const available = () => typeof window.msal !== 'undefined' && !!window.msal.PublicClientApplication;
+  const validId = id => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id || '').trim());
+  const configured = () => available() && validId(config().clientId);
+  // GitHub Pages also serves this page at .../v3 — always hand Microsoft the one registered address
+  const redirectUri = () => location.origin + location.pathname.replace(/\/([^\/.]+)$/, '/$1.html');
+
+  function init(){
+    if (ready) return ready;
+    ready = (async () => {
+      if (!configured()) return {account: null};
+      const c = config();
+      pca = new msal.PublicClientApplication({
+        auth: {clientId: c.clientId.trim(), authority: 'https://login.microsoftonline.com/' + c.tenant,
+               redirectUri: redirectUri(), navigateToLoginRequestUrl: false},
+        cache: {cacheLocation: 'localStorage'},
+      });
+      await pca.initialize();
+      const res = await pca.handleRedirectPromise();      // finishes a sign-in we just came back from
+      if (res && res.account) pca.setActiveAccount(res.account);
+      account = pca.getActiveAccount() || pca.getAllAccounts()[0] || null;
+      if (account) pca.setActiveAccount(account);
+      return {account, fromRedirect: !!res};
+    })();
+    return ready;
+  }
+
+  async function token(){
+    if (!pca || !account) throw new ODError('signin', 'Sign in to OneDrive to load your file.');
+    try {
+      return (await pca.acquireTokenSilent({scopes: SCOPES, account})).accessToken;
+    } catch(e){
+      const code = String((e && (e.errorCode || e.message)) || '');
+      if ((msal.InteractionRequiredAuthError && e instanceof msal.InteractionRequiredAuthError) ||
+          /interaction_required|login_required|consent_required|no_tokens_found|no_account|timed_out|monitor_window_timeout/i.test(code))
+        throw new ODError('signin', 'Microsoft wants you to sign in again.');
+      throw new ODError('auth', 'Sign-in problem: ' + code);
+    }
+  }
+
+  function signIn(){ return pca.loginRedirect({scopes: SCOPES, prompt: 'select_account'}); }
+  function reauth(){ return account ? pca.acquireTokenRedirect({scopes: SCOPES, account}) : signIn(); }
+  async function signOut(){
+    const a = account;
+    account = null;
+    Prefs.set('od-item', null);
+    // clears this browser's Microsoft tokens without signing you out of Microsoft everywhere
+    if (pca && a){ try { await pca.logoutRedirect({account: a, onRedirectNavigate: () => false}); } catch(e){} }
+  }
+
+  async function graph(path){
+    const tk = await token();
+    let r;
+    try { r = await fetch(GRAPH + path, {headers: {Authorization: 'Bearer ' + tk}}); }
+    catch(e){ throw new ODError('offline', 'Couldn’t reach OneDrive — are you offline?'); }
+    if (r.status === 401) throw new ODError('signin', 'Microsoft wants you to sign in again.');
+    if (r.status === 403) throw new ODError('denied', 'OneDrive refused access to that file (403).');
+    if (r.status === 404) throw new ODError('missing', 'That file isn’t in your OneDrive anymore.');
+    if (!r.ok) throw new ODError('graph', 'OneDrive returned an error (' + r.status + ').');
+    return r.json();
+  }
+
+  async function search(q){
+    const j = await graph(`/me/drive/root/search(q='${encodeURIComponent(String(q).replace(/'/g, "''"))}')?$top=50`);
+    return (j.value || []).filter(x => x.file && /\.xlsx$/i.test(x.name)).map(x => ({
+      id: x.id, name: x.name, modified: new Date(x.lastModifiedDateTime),
+      folder: x.parentReference && x.parentReference.path
+        ? (decodeURIComponent(x.parentReference.path.replace(/^\/drive\/root:?/, '')) || '/') : '',
+    }));
+  }
+  async function meta(id){
+    const j = await graph(`/me/drive/items/${encodeURIComponent(id)}?$select=id,name,lastModifiedDateTime`);
+    return {id: j.id, name: j.name, modified: new Date(j.lastModifiedDateTime)};
+  }
+  async function download(id){
+    const j = await graph(`/me/drive/items/${encodeURIComponent(id)}`);
+    const url = j['@microsoft.graph.downloadUrl'];
+    if (!url) throw new ODError('graph', 'OneDrive didn’t return a download link for that file.');
+    let r;
+    try { r = await fetch(url); } catch(e){ throw new ODError('offline', 'The download from OneDrive failed.'); }
+    if (!r.ok) throw new ODError('graph', 'The download from OneDrive failed (' + r.status + ').');
+    return {bytes: await r.arrayBuffer(), id: j.id, name: j.name, modified: new Date(j.lastModifiedDateTime)};
+  }
+
+  function setConfig(clientId, tenant){ Prefs.set('od-config', {clientId: String(clientId).trim(), tenant}); ready = null; pca = null; account = null; }
+  function clearConfig(){ Prefs.set('od-config', null); Prefs.set('od-item', null); ready = null; pca = null; account = null; }
+
+  return {config, available, validId, configured, redirectUri, init, signIn, reauth, signOut, search, meta, download,
+          setConfig, clearConfig,
+          account: () => account,
+          item: () => Prefs.get('od-item', null),
+          setItem: it => Prefs.set('od-item', it ? {id: it.id, name: it.name} : null)};
+})();
+
+/* where the last check stands; the source button, its menu and the refresh button draw from this */
+const Sync = {
+  state: 'off',                                // off, busy, live, signin (Microsoft wants a sign-in) or error
+  note: '', tried: 0, confirmed: null,         // tried: the last attempt (ms); confirmed: when OneDrive last answered
+  seq: 0, running: null,                       // seq moves on when you open something else, so a late download is dropped
+  set(st, note = ''){
+    this.state = st; this.note = note;
+    if (d) renderSource(state.model.all, d.source !== 'demo');
+    renderWelcomeOD();
+  },
+};
+const sameTime = (a, b) => !!a && !!b && new Date(a).getTime() === new Date(b).getTime();
+
+/* Bring in the chosen file, skipping the download when what's on screen is already the latest. Answers
+   'same', 'new', 'dropped' or false. The page keeps showing what it has whenever this fails. */
+function refreshOD(){
+  if (Sync.running) return Sync.running;
+  const it = OneDrive.item();
+  if (!it) return Promise.resolve(false);
+  return Sync.running = (async () => {
+    const seq = Sync.seq;
+    Sync.tried = Date.now();
+    Sync.set('busy');
+    try {
+      if (d && d.source === 'onedrive' && d.itemId === it.id && d.modified){
+        const m = await OneDrive.meta(it.id);
+        if (seq !== Sync.seq){ Sync.set('off'); return 'dropped'; }
+        if (sameTime(m.modified, d.modified)){ Sync.confirmed = new Date(); Sync.set('live'); return 'same'; }
+      }
+      const f = await OneDrive.download(it.id);
+      if (seq !== Sync.seq){ Sync.set('off'); return 'dropped'; }
+      const meta = {source: 'onedrive', name: f.name, modified: f.modified, id: f.id};
+      try { useData(parseBytes(f.bytes, meta), {keepRange: !!d && d.source !== 'demo'}); }
+      catch (e){ console.error('Could not read the OneDrive workbook:', e); throw new ODError('parse', `Couldn’t read ${f.name}. ${e && e.message ? e.message : ''}`.trim()); }
+      dropParam('demo');
+      OneDrive.setItem(f);
+      await Keep.save(f.bytes, meta);
+      Sync.confirmed = new Date();
+      Sync.set('live');
+      return 'new';
+    } catch (e){
+      if (!(e instanceof ODError)) console.error(e);
+      if (seq !== Sync.seq){ Sync.set('off'); return 'dropped'; }
+      if (e.kind === 'missing'){ OneDrive.setItem(null); Sync.set('off'); OD.open(e.message + ' Pick it again.', 'err'); }
+      else Sync.set(e.kind === 'signin' ? 'signin' : 'error', e.message || 'Something went wrong.');
+      return false;
+    }
+  })().finally(() => { Sync.running = null; });
+}
+function goSignIn(){
+  Promise.resolve().then(() => OneDrive.reauth()).catch(e => OD.open('Microsoft sign-in didn’t start: ' + (e.errorCode || e.message), 'err'));
+}
+const okToast = text => toast([h('span', {class: 'tg', html: ICON.check}), h('span', {text})]);
+const noteToast = (text, more) => toast([h('span', {class: 'tg', html: ICON.note}), h('span', {text}), more].filter(Boolean), {error: true, ms: 12000});
+/* what a check you didn't ask for (on opening the page) has to say */
+function tellAfterOpen(res){
+  if (res === 'new') okToast('Loaded the latest version from OneDrive.');
+  else if (res === false && d && Sync.state === 'signin')
+    noteToast('Showing your saved copy.', h('button', {class: 'btn', type: 'button', onclick: goSignIn, text: 'Sign in to refresh'}));
+  else if (res === false && d && Sync.state === 'error') noteToast('Showing your saved copy. ' + Sync.note);
+}
+/* the refresh button */
+async function refreshClick(){
+  await OD.start();
+  if (Sync.state === 'signin') return OneDrive.configured() ? goSignIn() : OD.open();
+  const res = await refreshOD();
+  if (res === 'same') okToast('Already the latest version.');
+  else if (res === 'new') okToast('Loaded the latest version from OneDrive.');
+  else if (res === false && Sync.state === 'signin') goSignIn();
+  else if (res === false && Sync.state === 'error') noteToast(Sync.note);
+}
+
+/* the OneDrive window: one-time setup, signing in, picking the workbook, and changing any of that */
+const OD = (() => {
+  const btn = (text, cls, onclick) => h('button', {class: 'btn' + (cls ? ' ' + cls : ''), type: 'button', onclick, text});
+  const acts = (...b) => h('div', {class: 'od-actions'}, b);
+  const lead = (...parts) => h('p', {class: 'od-lead'}, parts);
+  const b = text => h('b', {text});
+  let drawn = 0;                               // a search that answers after the window has moved on is ignored
+
+  function msg(text, kind){
+    const el = $('#odMsg');
+    el.textContent = text || ''; el.className = 'od-msg' + (kind ? ' ' + kind : ''); el.hidden = !text;
+    if (text) el.scrollIntoView({block: 'nearest'});     // the setup steps can be taller than a phone
+  }
+  /* finish getting Microsoft's library ready; true when it is */
+  async function start(){
+    if (!OneDrive.configured()) return false;
+    try { await OneDrive.init(); return true; }
+    catch (e){ console.warn(e); return false; }
+  }
+  async function open(text, kind){
+    const dlg = $('#odDlg');
+    msg(text, kind);
+    if (!dlg.open) dlg.showModal();
+    await start();
+    render();
+  }
+  function close(){ const dlg = $('#odDlg'); if (dlg.open) dlg.close(); }
+
+  function addressRow(){
+    return h('div', {class: 'od-row'}, h('div', {class: 'od-code', text: OneDrive.redirectUri()}),
+      btn('Copy', '', async e => {
+        const el = e.currentTarget;
+        try { await navigator.clipboard.writeText(OneDrive.redirectUri()); el.textContent = 'Copied'; }
+        catch (err){ el.textContent = 'Select and copy'; }
+      }));
+  }
+  function render(){
+    const body = $('#odBody'), mine = ++drawn;
+    body.textContent = '';
+    if (!OneDrive.available()){ body.append(lead('Microsoft’s sign-in library didn’t load, so OneDrive isn’t available right now. Reload the page, or open the file from this device.')); return; }
+    if (!OneDrive.configured()) return setup(body);
+    const acct = OneDrive.account(), it = OneDrive.item();
+    if (!acct || Sync.state === 'signin') return signIn(body, it);
+    const who = acct.username || acct.name || 'your account';
+    if (it){
+      body.append(lead('Connected as ', b(who), ', reading ', b(it.name), '. Meridian checks for a newer version each time you open it.'),
+        acts(btn('Load the latest version', 'pri', load), btn('Choose a different file', '', () => { msg(''); pick(body, who, ++drawn); }), btn('Sign out', 'quiet', out)));
+      return;
+    }
+    pick(body, who, mine);
+  }
+  async function out(){
+    Sync.seq++;
+    await OneDrive.signOut();
+    Sync.set('off');
+    msg('Signed out of OneDrive in this browser.'); render();
+  }
+  async function load(){
+    msg('Loading…');
+    const res = await refreshOD();
+    if (res === 'new' || res === 'same'){ msg(''); close(); okToast(res === 'new' ? 'Loaded the latest version from OneDrive.' : 'Already the latest version.'); }
+    else if (res === false && Sync.state !== 'off'){ msg(Sync.note, 'err'); render(); }
+    else if (res === 'dropped') msg('');
+  }
+  async function choose(file){
+    Sync.seq++;                                // drop a check of the file chosen before
+    if (Sync.running) await Sync.running;
+    OneDrive.setItem(file);
+    msg(`Loading ${file.name}…`);
+    await load();
+  }
+
+  function signIn(body, it){
+    body.append(lead(it ? ['Microsoft wants you to sign in again before Meridian can check ', b(it.name), ' for a newer version.'] : 'Sign in with the Microsoft account that holds your workbook. Meridian only asks to read your files.'),
+      acts(btn('Sign in with Microsoft', 'pri', () => { msg('Opening Microsoft sign-in…'); goSignIn(); }),
+        btn('Change app ID', 'quiet', () => { OneDrive.clearConfig(); Sync.set('off'); msg(''); render(); })),
+      h('details', {class: 'od-more'}, h('summary', {text: 'Does Microsoft say the redirect address doesn’t match?'}),
+        h('p', {class: 'od-fine', text: 'Your Meridian app needs to know this page’s address as well as v3’s. In entra.microsoft.com, open App registrations, then Meridian, then Authentication. Choose Add Redirect URI, then Single-page application, and paste this address:'}),
+        h('div', {class: 'od-field'}, addressRow())));
+  }
+
+  function pick(body, who, mine){
+    body.textContent = '';
+    const q = h('input', {class: 'inp', type: 'search', placeholder: 'Search your OneDrive', 'aria-label': 'Search OneDrive for your workbook', value: Prefs.get('od-query', 'greg_numbers')});
+    const list = h('div', {class: 'od-files'});
+    const run = async first => {
+      const seq = ++run.seq, term = q.value.trim(), late = () => mine !== drawn || seq !== run.seq;
+      list.textContent = ''; msg('Searching…');
+      Prefs.set('od-query', term);
+      try {
+        let files = await OneDrive.search(term || 'xlsx');
+        if (!files.length && term) files = await OneDrive.search('xlsx');
+        if (late()) return;
+        msg(files.length ? '' : 'No .xlsx files found. Try another search.', files.length ? '' : 'err');
+        files.sort((x, y) => y.modified - x.modified).slice(0, 12).forEach(f => list.append(
+          h('button', {class: 'od-file', type: 'button', onclick: () => choose(f)}, h('span', {text: f.name}), h('small', {text: (f.folder ? f.folder + ' · ' : '') + 'saved ' + F.ago(f.modified)}))));
+        /* exactly one match for the usual name, and nothing on screen yet: open it straight away */
+        const exact = files.filter(f => [term.toLowerCase(), term.toLowerCase() + '.xlsx'].includes(f.name.toLowerCase()));
+        if (first && !d && exact.length === 1) choose(exact[0]);
+      } catch (e){
+        if (late()) return;
+        if (e.kind === 'signin'){ Sync.set('signin', e.message); render(); }
+        msg(e.message, 'err');
+      }
+    };
+    run.seq = 0;
+    body.append(lead('Signed in as ', b(who), '. Pick your workbook. Meridian remembers it and loads it from now on.'),
+      h('form', {class: 'od-row', style: 'margin-top:16px', onsubmit: e => { e.preventDefault(); run(false); }}, q, h('button', {class: 'btn', type: 'submit', text: 'Search'})),
+      list, acts(btn('Sign out', 'quiet', out)));
+    run(true);
+  }
+
+  function setup(body){
+    const id = h('input', {class: 'inp', id: 'odClientId', placeholder: '00000000-0000-0000-0000-000000000000', spellcheck: 'false', autocomplete: 'off'});
+    const type = h('select', {class: 'inp', id: 'odTenant'}, [['common', 'Personal or work account (matches step 2)'], ['consumers', 'Personal Microsoft accounts only'], ['organizations', 'Work or school accounts only']]
+      .map(([value, text]) => h('option', {value, text})));
+    const save = async e => {
+      e.preventDefault();
+      if (!OneDrive.validId(id.value)){ msg('That doesn’t look like an Application (client) ID. It’s 36 characters, with dashes.', 'err'); id.focus(); return; }
+      OneDrive.setConfig(id.value, type.value);
+      msg('Saved. Opening Microsoft sign-in…');
+      try { await OneDrive.init(); goSignIn(); }
+      catch (err){ msg('Microsoft didn’t accept that setup: ' + (err.errorCode || err.message), 'err'); }
+    };
+    body.append(lead('Microsoft only lets a web page read OneDrive once the page is registered as an app. It’s free, and you do it once.'),
+      h('ol', {class: 'od-steps'},
+        h('li', null, 'Go to ', b('entra.microsoft.com'), ', then App registrations, then New registration.'),
+        h('li', null, 'Name it “Meridian”. For who can sign in, choose ', b('Accounts in any organizational directory and personal Microsoft accounts'), '.'),
+        h('li', null, 'Under Redirect URI, pick ', b('Single-page application (SPA)'), ' and paste the address below. Then choose Register.'),
+        h('li', null, 'Copy the ', b('Application (client) ID'), ' from the Overview page and paste it here.')),
+      h('p', {class: 'od-fine', text: 'Already registered Meridian for v3? Open that app, add the address below under Authentication, and paste the same ID here.'}),
+      h('div', {class: 'od-field'}, h('span', {class: 'lab', text: 'This page’s address (step 3)'}), addressRow()),
+      h('form', {novalidate: '', onsubmit: save},
+        h('div', {class: 'od-field'}, h('label', {for: 'odClientId', text: 'Application (client) ID'}), id),
+        h('div', {class: 'od-field'}, h('label', {for: 'odTenant', text: 'Account type'}), type),
+        acts(h('button', {class: 'btn pri', type: 'submit', text: 'Save and sign in'}))),
+      h('p', {class: 'od-fine', text: 'The ID isn’t a secret. It’s saved in this browser. To have it on every device, put it in ONEDRIVE_CLIENT_ID in v3.html and v4.html.'}));
+  }
+  return {open, close, msg, start, load};
+})();
+
+/* the OneDrive button on the welcome screen */
+function renderWelcomeOD(){
+  const it = OneDrive.item(), busy = Sync.state === 'busy';
+  $('#wlOd').disabled = busy;
+  $('#wlOdHint').textContent = busy ? `Loading ${it ? it.name : 'your workbook'}…`
+    : !OneDrive.configured() ? 'Always loads the latest version. It needs a one-time setup with Microsoft.'
+    : Sync.state === 'error' ? Sync.note
+    : it && OneDrive.account() && Sync.state !== 'signin' ? `Load the latest ${it.name}.`
+    : 'Sign in with Microsoft to load the latest version.';
+}
+$('#wlOd').addEventListener('click', async () => {
+  await OD.start();
+  if (OneDrive.item() && OneDrive.account() && Sync.state !== 'signin'){
+    const res = await refreshOD();
+    if (res === 'new') okToast('Loaded the latest version from OneDrive.');
+    else if (res === false && Sync.state !== 'off') OD.open(Sync.note, 'err');
+  } else OD.open();
+});
+$('#refreshBtn').addEventListener('click', refreshClick);
+$('#odClose').addEventListener('click', () => OD.close());
+$('#odDlg').addEventListener('click', e => { if (e.target === e.currentTarget) OD.close(); });
+/* check again when you come back to the tab, unless you're in the middle of typing in a window */
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !d || d.source !== 'onedrive' || !OneDrive.account() || document.querySelector('dialog[open]')) return;
+  if (Date.now() - Sync.tried > 5 * 60 * 1000 && await refreshOD() === 'new') okToast('Loaded the latest version from OneDrive.');
 });
 /* ======================================================================
    YOUR NUMBERS: values the workbook doesn't have, typed into the dashboard.
@@ -6974,12 +7399,27 @@ await document.fonts.load('700 16px "Bricolage Grotesque"');
 async function boot(){
   const demo = Q.get('demo');
   if (demo){ useData(M.Demo.build(demo === 'sparse')); return; }
+  /* finish a Microsoft sign-in we just came back from; it has to happen before anything touches the address */
+  let back = false, failed = '';
+  if (OneDrive.configured()){
+    try { back = !!(await OneDrive.init()).fromRedirect; }
+    catch (e){
+      console.warn('Microsoft sign-in failed', e);
+      failed = 'Microsoft sign-in didn’t finish: ' + (e.errorCode || e.message);
+      if (/[#&](error|code)=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    }
+  }
+  /* the saved copy first, so the page is there at once */
   const cached = Keep.on() ? await Store.get() : null;
   if (cached && cached.bytes){
-    try { Keep.rec = cached; useData(parseBytes(cached.bytes, {...cached, source: 'cache'})); return; }
+    try { Keep.rec = cached; useData(parseBytes(cached.bytes, {...cached, source: keptSource(cached)})); }
     catch (e){ console.warn('The saved copy could not be read', e); await Keep.forget(); }
   }
-  enterWelcome();
+  if (!d) enterWelcome();
+  if (failed){ if (OneDrive.item()) Sync.set('signin', failed); OD.open(failed, 'err'); return; }
+  /* then the latest from OneDrive, without holding up the page */
+  if (OneDrive.configured() && OneDrive.item()) refreshOD().then(tellAfterOpen);
+  else if (back) OD.open();
 }
 try { await boot(); }
 catch (err){
