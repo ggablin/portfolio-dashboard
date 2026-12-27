@@ -3456,7 +3456,7 @@ const Method = {
   section(R){
     const B = M.BENCH;
     const table = tableEl(['Subject', 'Weight', 'What it measures', 'An A starts at'], R.subjects.map(s => { const r = this.ROWS[s.key] || ['', '']; return [s.name, s.weight + '%', r[0], r[1]]; }), {stack: true, text: true});
-    const sources = [['Federal Reserve, Survey of Consumer Finances 2022: net worth and retirement accounts by age', B.scf.url],
+    const sources = [['Federal Reserve, Survey of Consumer Finances 2025: net worth and retirement accounts by age', B.scf.url],
       ['Fidelity: how much to have saved by each age', B.fidelity.url],
       ['Thomas Stanley and William Danko, The Millionaire Next Door (1996): expected net worth', null],
       ['College Board, Trends in College Pricing 2025', B.college.url],

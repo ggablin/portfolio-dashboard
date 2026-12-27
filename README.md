@@ -67,10 +67,10 @@ The **Report card** tab grades eight subjects from 0 to 100 and weights them int
 - **Next best moves and homework** (protection the workbook can't see, like wills and insurance). Homework ticks, each week's grades and the badges you've seen are saved in that browser only.
 - **Print or save as PDF.**
 
-The benchmarks are public figures kept in `BENCH` near the top of the script in `v3.html`, each with its source. Update them when new editions come out; the Fed's 2025 Survey of Consumer Finances results are due in late 2026.
+The benchmarks are public figures kept in `BENCH` near the top of the script in `v3.html` and `v4.html`, each with its source. Update them when new editions come out; the Fed's next Survey of Consumer Finances (2028) should be out in late 2029.
 
 ## Libraries
 
 `vendor/` holds pinned copies of SheetJS 0.18.5 (mini build), Apache ECharts 5.6.0 and MSAL Browser 4.30.0, and `vendor/fonts/` holds the Fraunces and Figtree typefaces (SIL Open Font License). The licenses are in `vendor/licenses/`. They're served from this site rather than a CDN, so nothing third-party loads on a page that holds a OneDrive sign-in.
 
-At the start of each year, add the new IRS 401(k) limit to `IRS_401K_LIMITS` in `v3.html`.
+At the start of each year, add the new IRS 401(k) limit to `IRS_401K_LIMITS` in `v3.html` and `v4.html` (2027 is in).
