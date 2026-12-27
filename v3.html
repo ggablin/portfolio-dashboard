@@ -1619,7 +1619,7 @@ const DEFAULT_CONTRIB = 3596;   // fallbacks when the sheet's projection row is 
 const DEFAULT_YEARS = 22;
 const PAY_PERIODS = 26;
 /* IRS 402(g) employee-deferral limits. Add each new year when the IRS announces it (usually November). */
-const IRS_401K_LIMITS = {2023: 22500, 2024: 23000, 2025: 23500, 2026: 24500};
+const IRS_401K_LIMITS = {2023: 22500, 2024: 23000, 2025: 23500, 2026: 24500, 2027: 25500};
 function irsLimit(year){
   if (IRS_401K_LIMITS[year]) return {limit: IRS_401K_LIMITS[year], year, known: true};
   const known = Object.keys(IRS_401K_LIMITS).map(Number).sort((a,b) => a-b);
@@ -1628,17 +1628,18 @@ function irsLimit(year){
 }
 
 /* Published benchmarks for the Report card (public figures, not personal data). Refresh them when
-   new editions come out; the Fed's 2025 Survey of Consumer Finances results are due in late 2026. */
+   new editions come out; the Fed's next Survey of Consumer Finances (2028) should be out in late 2029. */
 const BENCH = {
-  // Federal Reserve, Survey of Consumer Finances 2022 (2022 dollars). nw = family net worth;
-  // ra = retirement accounts (401(k)s, IRAs and the like) among families that have them
-  scf: {year: 2022, url: 'https://www.federalreserve.gov/publications/files/scf23.pdf', bands: [
-    {lo: 18, hi: 34,  label: 'under 35', nwMedian: 39000,  nwMean: 183500,  raMedian: 18880,  raMean: 49130},
-    {lo: 35, hi: 44,  label: '35–44',    nwMedian: 135600, nwMean: 549600,  raMedian: 45000,  raMean: 141520},
-    {lo: 45, hi: 54,  label: '45–54',    nwMedian: 247200, nwMean: 975800,  raMedian: 115000, raMean: 313220},
-    {lo: 55, hi: 64,  label: '55–64',    nwMedian: 364500, nwMean: 1566900, raMedian: 185000, raMean: 537560},
-    {lo: 65, hi: 74,  label: '65–74',    nwMedian: 409900, nwMean: 1794600, raMedian: 200000, raMean: 609230},
-    {lo: 75, hi: 110, label: '75+',      nwMedian: 335600, nwMean: 1624100, raMedian: 130000, raMean: 462410},
+  // Federal Reserve, Survey of Consumer Finances 2025 (2025 dollars). nw = family net worth (Table 2 of the
+  // report at url); ra = retirement accounts (401(k)s, IRAs and the like) among families that have them
+  // (historic tables, Table 6: https://www.federalreserve.gov/econres/scfindex.htm)
+  scf: {year: 2025, url: 'https://www.federalreserve.gov/publications/files/scf26.pdf', bands: [
+    {lo: 18, hi: 34,  label: 'under 35', nwMedian: 33000,  nwMean: 135400,  raMedian: 21000,  raMean: 48450},
+    {lo: 35, hi: 44,  label: '35–44',    nwMedian: 155600, nwMean: 681900,  raMedian: 61000,  raMean: 182430},
+    {lo: 45, hi: 54,  label: '45–54',    nwMedian: 253700, nwMean: 1244500, raMedian: 133000, raMean: 415780},
+    {lo: 55, hi: 64,  label: '55–64',    nwMedian: 411900, nwMean: 1878000, raMedian: 239000, raMean: 670250},
+    {lo: 65, hi: 74,  label: '65–74',    nwMedian: 431300, nwMean: 1897600, raMedian: 257000, raMean: 767510},
+    {lo: 75, hi: 110, label: '75+',      nwMedian: 504900, nwMean: 1962200, raMedian: 257000, raMean: 798710},
   ]},
   // Fidelity's savings guideline: retirement savings as a multiple of salary, by age
   fidelity: {url: 'https://www.fidelity.com/viewpoints/retirement/how-much-do-i-need-to-retire',
@@ -6820,7 +6821,7 @@ function renderMethod(){
   box.appendChild(wrap);
   box.appendChild(elx('p', 'method-p', 'Sources. Percentiles are estimated from each age group’s median and average, assuming the usual lopsided (log-normal) shape of wealth, so treat them as approximate.'));
   const ul = elx('ul', 'src-list');
-  [['Federal Reserve, Survey of Consumer Finances 2022: net worth and retirement accounts by age', BENCH.scf.url],
+  [['Federal Reserve, Survey of Consumer Finances 2025: net worth and retirement accounts by age', BENCH.scf.url],
    ['Fidelity: how much to have saved by each age', BENCH.fidelity.url],
    ['Thomas Stanley and William Danko, The Millionaire Next Door (1996): expected net worth', null],
    ['College Board, Trends in College Pricing 2025', BENCH.college.url],
